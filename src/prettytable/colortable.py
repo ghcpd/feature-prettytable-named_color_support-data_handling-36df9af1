@@ -78,9 +78,10 @@ class Theme:
         Supports raw ANSI codes (e.g. '31'), pre-formatted escape sequences
         (e.g. '\\x1b[31m'), and named colors (e.g. 'red', 'bold').
         """
-        if not s:
+        stripped = s.strip()
+        if not stripped:
             return ""
-        named = s.strip().lower()
+        named = stripped.lower()
         if named in COLOR_NAMES:
             return f"\x1b[{COLOR_NAMES[named]}m"
         if s.startswith("\x1b["):
@@ -198,6 +199,4 @@ class ColorTable(PrettyTable):
 
     def get_string(self, **kwargs) -> str:
         result = super().get_string(**kwargs)
-        if self._theme.default_color:
-            return self._theme.default_color + result + RESET_CODE
         return result + RESET_CODE
