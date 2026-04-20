@@ -80,7 +80,10 @@ class Theme:
         """
         if not s:
             return ""
-        named = s.strip().lower()
+        s = s.strip()
+        if not s:
+            return ""
+        named = s.lower()
         if named in COLOR_NAMES:
             return f"\x1b[{COLOR_NAMES[named]}m"
         if s.startswith("\x1b["):
@@ -198,6 +201,6 @@ class ColorTable(PrettyTable):
 
     def get_string(self, **kwargs) -> str:
         result = super().get_string(**kwargs)
-        if self._theme.default_color:
+        if self._theme.default_color and not result.startswith("\x1b["):
             return self._theme.default_color + result + RESET_CODE
         return result + RESET_CODE
