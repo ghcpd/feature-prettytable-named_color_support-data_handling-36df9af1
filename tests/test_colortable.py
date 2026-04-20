@@ -58,6 +58,13 @@ class TestColorTable:
 
         assert dict1 == dict2
 
+    def test_whitespace_theme_colors_are_ignored(self) -> None:
+        table = ColorTable(("A",), theme=Theme(default_color="\t ", vertical_color="   "))
+        table.add_row(["1"])
+
+        assert "\x1b[\t m" not in str(table)
+        assert "\x1b[   m" not in str(table)
+
 
 class TestFormatCode:
     def test_basic(self) -> None:
@@ -75,6 +82,9 @@ class TestFormatCode:
 
     def test_stripped(self) -> None:
         assert Theme.format_code("\t\t     \t") == ""
+
+    def test_preserves_trimmed_escape_sequences(self) -> None:
+        assert Theme.format_code(" \t\x1b[35m\t ") == "\x1b[35m"
 
     def test_multiple(self) -> None:
         assert Theme.format_code("30;42") == "\x1b[30;42m"
